@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirecting…</title>
+
+  <!--
+    GitHub Pages serves this file for every URL that does not match a real file,
+    so ANY inbound path (e.g. /r/promo?code=x) triggers the same redirect logic.
+    window.location.search and window.location.hash from the inbound path are
+    forwarded to the target automatically by redirect.js.
+
+    OPERATOR NOTE: If you change TARGET_URL in config.js you MUST also update:
+      1. The <meta http-equiv="refresh"> URL inside the <noscript> block below.
+      2. The <a href="…"> fallback link in <body> below.
+    See README.md § "Changing the redirect target" for the full checklist.
+  -->
+
+  <!-- Canonical link — helps search engines associate this catch-all with the root. -->
+  <link rel="canonical" href="/" />
+
+  <!--
+    Scripts load in BLOCKING order (no defer/async) so the redirect fires
+    before the browser renders any content — no visible flash.
+    config.js MUST come before redirect.js.
+  -->
+  <script src="/config.js"></script>
+  <script src="/redirect.js"></script>
+
+  <!-- Tier-2 fallback: meta-refresh for JS-disabled browsers. -->
+  <!-- UPDATE THIS URL whenever TARGET_URL in config.js changes. -->
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=https://www.instagram.com/v1nceent" />
+  </noscript>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .message { font-size: 1.1rem; color: #555; margin-bottom: 1.25rem; }
+    .fallback-link {
+      display: inline-block;
+      padding: 0.6rem 1.4rem;
+      background: #0095f6;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    .fallback-link:hover { background: #007acc; }
+    /* Error banner — hidden until redirect.js makes it visible */
+    #error {
+      display: none;
+      margin-top: 1.5rem;
+      padding: 1rem 1.25rem;
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 6px;
+      max-width: 540px;
+      text-align: left;
+    }
+    #error strong { display: block; margin-bottom: 0.4rem; color: #7a5800; }
+    #error-message { font-size: 0.9rem; color: #555; word-break: break-word; }
+  </style>
+</head>
+<body>
+
+  <p class="message">Redirecting, please wait…</p>
+
+  <!-- Tier-3 fallback: visible link for environments where both JS and meta-refresh are blocked. -->
+  <!-- UPDATE THIS URL whenever TARGET_URL in config.js changes. -->
+  <a class="fallback-link" href="https://www.instagram.com/v1nceent">
+    Go to destination →
+  </a>
+
+  <!--
+    Error container — hidden by default, shown by redirect.js on validation failure.
+    textContent is used by redirect.js; no HTML injection is possible.
+  -->
+  <div id="error" role="alert" aria-live="assertive">
+    <strong>Redirect configuration error</strong>
+    <span id="error-message"></span>
+  </div>
+
+</body>
+</html>
