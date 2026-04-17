@@ -15,9 +15,47 @@
   <!--
     Scripts load in BLOCKING order (no defer/async) so the redirect fires
     before the browser renders any content — no visible flash.
-    config.js MUST come before redirect.js.
+    config.js MUST come before the analytics bootstrap and redirect.js.
   -->
   <script src="config.js"></script>
+
+  <!--
+    Analytics bootstrap in HTML head (runs immediately during parse), so GTM/GA
+    starts loading before redirect.js executes.
+  -->
+  <script>
+    (function () {
+      "use strict";
+
+      var config = window.REDIRECT_CONFIG || {};
+      var GTM_ID = typeof config.GTM_ID === "string" ? config.GTM_ID.trim() : "";
+      var GA_MEASUREMENT_ID = typeof config.GA_MEASUREMENT_ID === "string" ? config.GA_MEASUREMENT_ID.trim() : "";
+
+      if (GTM_ID) {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+
+        var gtmScript = document.createElement("script");
+        gtmScript.async = true;
+        gtmScript.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(GTM_ID);
+        document.head.appendChild(gtmScript);
+        return;
+      }
+
+      if (GA_MEASUREMENT_ID) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag("js", new Date());
+        window.gtag("config", GA_MEASUREMENT_ID);
+
+        var gaScript = document.createElement("script");
+        gaScript.async = true;
+        gaScript.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_MEASUREMENT_ID);
+        document.head.appendChild(gaScript);
+      }
+    }());
+  </script>
+
   <script src="redirect.js"></script>
 
   <!-- Tier-2 fallback: meta-refresh for JS-disabled browsers. -->

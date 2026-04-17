@@ -98,37 +98,9 @@
 
   // ─── Analytics ──────────────────────────────────────────────────────────────
 
-  var analyticsEnabled = false;
-
-  // Inject Google Tag Manager if GTM_ID is configured.
-  if (GTM_ID) {
-    analyticsEnabled = true;
-    window.dataLayer = window.dataLayer || [];
-    (function (w, d, s, l, i) {
-      w[l] = w[l] || [];
-      w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-      var f = d.getElementsByTagName(s)[0];
-      var j = d.createElement(s);
-      var dl = l !== "dataLayer" ? "&l=" + l : "";
-      j.async = true;
-      j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
-      f.parentNode.insertBefore(j, f);
-    }(window, document, "script", "dataLayer", GTM_ID));
-  }
-
-  // Inject Google Analytics 4 (direct gtag.js) only when GTM is NOT active.
-  // If GTM_ID is set, configure GA4 inside GTM to avoid double-counting.
-  if (GA_MEASUREMENT_ID && !GTM_ID) {
-    analyticsEnabled = true;
-    window.dataLayer  = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag("js", new Date());
-    window.gtag("config", GA_MEASUREMENT_ID);
-    var gaScript = document.createElement("script");
-    gaScript.async = true;
-    gaScript.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_MEASUREMENT_ID;
-    document.head.appendChild(gaScript);
-  }
+  // GTM/GA bootstrap now lives in index.html + 404.html so loading starts as
+  // soon as the HTML head parses. redirect.js only pushes the redirect event.
+  var analyticsEnabled = !!(GTM_ID || GA_MEASUREMENT_ID);
 
   // ─── Step 8: Redirect (with analytics flush guard) ──────────────────────────
   //
